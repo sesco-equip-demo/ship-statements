@@ -553,7 +553,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       </div>
 
       <p class="hint" id="formHint">كل حاجة بتتسجل على الجهاز أوتوماتيك — حتى لو قفلت الصفحة وفتحتها تاني هتلاقي اللي كنت بتكتبه. ولو مسحت بيانات المتصفح، رجّعها من النسخة الاحتياطية.</p>
-      <div class="verline">الإصدار <b id="appVer">٩</b> · تحديث تلقائي</div>
+      <div class="verline">الإصدار <b id="appVer">١٠</b> · تحديث تلقائي</div>
     </section>
 
     <!-- ============ البيانات ============ -->
@@ -665,7 +665,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
 
   var LS_DB = 'sesco_ship_stmt_v1';
   var LS_DRAFT = 'sesco_ship_stmt_draft_v1';
-  var APP_VER = '٩';
+  var APP_VER = '١٠';
   var AR = '٠١٢٣٤٥٦٧٨٩';
 
   var $ = function (s) { return document.querySelector(s); };
@@ -1515,7 +1515,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       '<div class="vhead"><div class="vhr"><span class="vnum">' + arDigits(i + 1) + '</span>' +
       '<b>' + esc(st.vessel || 'من غير اسم') + '</b>' +
       (st.op ? '<span class="vop">' + esc(st.op) + '</span>' : '') + '</div>' +
-      '<div class="vhl">بيان ' + arDigits(pad8(st.serial)) + '</div></div>' +
+      '<div class="vhl">بيان ' + arDigits(st.serial || '') + '</div></div>' +
 
       '<div class="kv">' +
       '<div class="kvc"><span>العميل</span><b>' + (st.client ? esc(st.client) : '—') + '</b></div>' +
@@ -1701,7 +1701,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       /* عنوان المركب */
       c.fillStyle = '#eaf6fd'; rr(PAD, y, CW, 52, 10); c.fill();
       T(arDigits(idx + 1) + ' · ' + (st.vessel || 'من غير اسم'), W - PAD - 16, y + 26, F(800, 22), NAVY);
-      T('بيان ' + arDigits(pad8(st.serial)), PAD + 16, y + 26, F(600, 18), MUT, 'left');
+      T('بيان ' + arDigits(st.serial || ''), PAD + 16, y + 26, F(600, 18), MUT, 'left');
       y += 52 + 14;
 
       /* بيانات الشحنة */
