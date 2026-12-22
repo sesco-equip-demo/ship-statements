@@ -553,7 +553,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       </div>
 
       <p class="hint" id="formHint">كل حاجة بتتسجل على الجهاز أوتوماتيك — حتى لو قفلت الصفحة وفتحتها تاني هتلاقي اللي كنت بتكتبه. ولو مسحت بيانات المتصفح، رجّعها من النسخة الاحتياطية.</p>
-      <div class="verline">الإصدار <b id="appVer">٨</b> · تحديث تلقائي</div>
+      <div class="verline">الإصدار <b id="appVer">٩</b> · تحديث تلقائي</div>
     </section>
 
     <!-- ============ البيانات ============ -->
@@ -665,7 +665,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
 
   var LS_DB = 'sesco_ship_stmt_v1';
   var LS_DRAFT = 'sesco_ship_stmt_draft_v1';
-  var APP_VER = '٨';
+  var APP_VER = '٩';
   var AR = '٠١٢٣٤٥٦٧٨٩';
 
   var $ = function (s) { return document.querySelector(s); };
@@ -1515,7 +1515,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       '<div class="vhead"><div class="vhr"><span class="vnum">' + arDigits(i + 1) + '</span>' +
       '<b>' + esc(st.vessel || 'من غير اسم') + '</b>' +
       (st.op ? '<span class="vop">' + esc(st.op) + '</span>' : '') + '</div>' +
-      '<div class="vhl">بيان ' + esc(pad8(st.serial)) + '</div></div>' +
+      '<div class="vhl">بيان ' + arDigits(pad8(st.serial)) + '</div></div>' +
 
       '<div class="kv">' +
       '<div class="kvc"><span>العميل</span><b>' + (st.client ? esc(st.client) : '—') + '</b></div>' +
@@ -1642,13 +1642,19 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     var y = 0;
     c.fillStyle = NAVY; c.fillRect(0, 0, W, 128);
     c.fillStyle = ACC; c.fillRect(0, 128, W, 6);
+    var many = list.length > 1;
     T('سيسكو ترانس', W - PAD, 46, F(800, 30), '#ffffff');
-    T('بيان وردية مجمع — تفريغ المراكب والشحن', W - PAD, 86, F(600, 21), '#b9c4cd');
+    T(many ? 'بيان وردية مجمع — تفريغ المراكب والشحن' : 'بيان تفريغ المراكب والشحن', W - PAD, 86, F(600, 21), '#b9c4cd');
     T(fmtDateAr(meta.date) + ' · وردية ' + meta.shift, PAD, 46, F(800, 23), '#ffffff', 'left');
-    T('عدد المراكب: ' + arDigits(list.length), PAD, 86, F(600, 20), '#b9c4cd', 'left');
+    T(many ? 'عدد المراكب: ' + arDigits(list.length) : 'تقرير الشحن والتفريغ', PAD, 86, F(600, 20), '#b9c4cd', 'left');
     y = 168;
+    if (!many) {
+      /* بيان واحد: من غير جدول ملخص */
+      y = 150;
+    }
 
     /* ملخص */
+    if (many) {
     var cols = ['#', 'المركب', 'العملية', 'العميل', 'البضاعة', 'معدات', 'قلابات', 'نقلات'];
     var cw = [48, 296, 92, 214, 214, 92, 104, 92];
     function tableRow(cells, yy, h, bg, font, color) {
@@ -1680,6 +1686,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     tableRow(['', 'الإجمالي', '', '', '', arDigits(totEq), arDigits(totHa), arDigits(totTrips)],
       y, 44, '#eaf6fd', F(800, 18), NAVY);
     y += 44 + 30;
+    }
 
     /* كل مركب */
     list.forEach(function (st, idx) {
@@ -1694,7 +1701,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       /* عنوان المركب */
       c.fillStyle = '#eaf6fd'; rr(PAD, y, CW, 52, 10); c.fill();
       T(arDigits(idx + 1) + ' · ' + (st.vessel || 'من غير اسم'), W - PAD - 16, y + 26, F(800, 22), NAVY);
-      T('بيان ' + pad8(st.serial), PAD + 16, y + 26, F(600, 18), MUT, 'left');
+      T('بيان ' + arDigits(pad8(st.serial)), PAD + 16, y + 26, F(600, 18), MUT, 'left');
       y += 52 + 14;
 
       /* بيانات الشحنة */
