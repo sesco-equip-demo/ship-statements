@@ -389,6 +389,51 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
   .tab-n{min-width:17px;padding:0 5px;font-size:11px}
 }
 
+/* ================= بيان الوردية المجمع ================= */
+.shiftstrip{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;
+  border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
+.ssinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ssinfo.wide{margin:0 0 10px}
+.sslab{font-size:11.5px;color:var(--muted);font-weight:700}
+.ssinfo b{font-size:13.5px;color:var(--navy);font-weight:800}
+.shiftvessels{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.vrow{display:flex;align-items:center;gap:10px;background:#f7f9fc;border:1px solid #eef2f7;border-radius:12px;padding:9px 12px;font-size:13.5px}
+.vrow .vn{width:22px;height:22px;border-radius:50%;background:#e6edf5;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:11.5px;flex:0 0 auto}
+.vrow .vt{font-weight:800;color:var(--navy);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow .vm{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.empty2{color:var(--muted);font-size:13px;padding:6px 2px}
+
+/* أقسام البيان المجمع */
+.sheet.multi .pblock{margin:0 0 22px}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#eaf6fd;
+  border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.vhr{display:flex;align-items:center;gap:10px;min-width:0}
+.vnum{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;
+  font-weight:800;font-size:13px;flex:0 0 auto}
+.vhr b{font-size:17px;color:var(--navy);font-weight:900}
+.vop{font-size:11.5px;font-weight:800;color:#0079a8;background:#fff;border-radius:999px;padding:3px 10px}
+.vhl{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.sub{display:flex;align-items:center;gap:10px;margin:14px 0 8px}
+.sub h4{margin:0;font-size:14px;font-weight:800;color:var(--navy)}
+.sumt{width:100%;border-collapse:collapse;font-size:13px}
+.sumt th,.sumt td{border:1px solid #e6ebf2;padding:7px 6px;text-align:center}
+.sumt th{background:#f6f8fb;color:#59636a;font-weight:800;font-size:12px}
+.sumt td.vname{font-weight:800;color:var(--navy);text-align:right}
+.sumt tfoot td{background:#eaf6fd;font-weight:900;color:var(--navy)}
+
+@media print{
+  .sheet.multi .pblock{page-break-inside:avoid}
+  .sheet.multi .pblock + .pblock{page-break-before:always}
+}
+
+/* شريط الأزرار تحت: ٣ أزرار على الموبايل */
+@media (max-width:430px){
+  .bar{gap:7px;padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+  .bar .btn{padding:11px 10px;font-size:12.5px}
+  .bar .sum .v{font-size:15px}
+  .pvbar .btn{font-size:12px;padding:9px 10px}
+}
+
 </style>
 </head>
 <body data-view="form">
@@ -421,6 +466,10 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     <section id="view-form">
 
       <div class="savestate" id="saveState"><span class="dot"></span> <b>محفوظ على الجهاز</b> — كل اللي بتكتبه بيتسجل أوتوماتيك</div>
+      <div class="shiftstrip" id="shiftStrip">
+        <div class="ssinfo"><span class="sslab">الوردية الحالية</span><b id="shiftTxt">—</b></div>
+        <button class="btn small ghost" id="btnShiftReport" type="button">البيان المجمع</button>
+      </div>
 
       <div class="card">
         <h2><span class="n">١</span> بيانات الشحنة <button class="btn small ghost lastbtn" id="btnLast" type="button">آخر بيان</button></h2>
@@ -504,11 +553,19 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       </div>
 
       <p class="hint" id="formHint">كل حاجة بتتسجل على الجهاز أوتوماتيك — حتى لو قفلت الصفحة وفتحتها تاني هتلاقي اللي كنت بتكتبه. ولو مسحت بيانات المتصفح، رجّعها من النسخة الاحتياطية.</p>
-      <div class="verline">الإصدار <b id="appVer">٧</b> · تحديث تلقائي</div>
+      <div class="verline">الإصدار <b id="appVer">٨</b> · تحديث تلقائي</div>
     </section>
 
     <!-- ============ البيانات ============ -->
     <section id="view-list" hidden>
+      <div class="card shiftcard">
+        <h2><span class="n">▦</span> بيان الوردية المجمع</h2>
+        <p class="p">كل المراكب اللي اتسجلت في نفس الوردية في تقرير واحد — تراجعه وتطبعه أو تحفظه صورة وتبعته للإدارة.</p>
+        <div class="ssinfo wide"><span class="sslab">الوردية</span><b id="shiftTxt2">—</b></div>
+        <div class="shiftvessels" id="shiftVessels"></div>
+        <button class="btn gold" id="btnShiftReport2" type="button">معاينة البيان المجمع</button>
+      </div>
+
       <div class="card">
         <h2>البيانات المحفوظة</h2>
         <div id="listBox"></div>
@@ -571,6 +628,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     </div>
     <button class="btn gold" id="btnPreview" type="button">معاينة وطباعة</button>
     <button class="btn" id="btnSave" type="button">حفظ</button>
+    <button class="btn ghost" id="btnNext" type="button">إضافة بيان آخر</button>
   </div>
 
 </div>
@@ -582,6 +640,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     <span class="pvtitle" id="pvTitle">معاينة البيان</span>
     <button class="btn small" id="btnEdit" type="button">تعديل</button>
     <button class="btn small gold" id="btnPrint" type="button">طباعة / PDF</button>
+    <button class="btn small" id="btnImg" type="button">حفظ كصورة</button>
   </div>
   <div class="sheet" id="sheet"></div>
 </div>
@@ -606,7 +665,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
 
   var LS_DB = 'sesco_ship_stmt_v1';
   var LS_DRAFT = 'sesco_ship_stmt_draft_v1';
-  var APP_VER = '٧';
+  var APP_VER = '٨';
   var AR = '٠١٢٣٤٥٦٧٨٩';
 
   var $ = function (s) { return document.querySelector(s); };
@@ -1358,7 +1417,448 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     $('#pvTitle').textContent = (st.vessel || 'بيان جديد') + ' · ' + fmtDateAr(st.date);
   }
 
+
+  /* ============================================================
+     بيان الوردية المجمع — أكتر من مركب في نفس الوردية
+     ============================================================ */
+  function shiftKeyOf(st) { return String(st.date || '') + '|' + String(st.shift || ''); }
+
+  function currentShiftMeta() {
+    return { date: $('#f_date').value || todayISO(), shift: getSeg('f_shift') || defaultShift() };
+  }
+
+  function shiftStatements(date, shift) {
+    var k = String(date || '') + '|' + String(shift || '');
+    return DB.statements.filter(function (s) { return shiftKeyOf(s) === k; })
+      .sort(function (a, b) { return (+a.serial || 0) - (+b.serial || 0); });
+  }
+
+  function haCount(h) {
+    return (h.plates && h.plates.length) ? h.plates.length : num(h.count);
+  }
+
+  function renderShiftInfo() {
+    var m = currentShiftMeta();
+    var list = shiftStatements(m.date, m.shift);
+    var txt = fmtDateAr(m.date) + ' — ' + (m.shift || '');
+    ['#shiftTxt', '#shiftTxt2'].forEach(function (sel) {
+      var el = $(sel); if (el) el.textContent = txt + (list.length ? ' · ' + arDigits(list.length) + ' مراكب' : '');
+    });
+    var box = $('#shiftVessels');
+    if (box) {
+      box.innerHTML = list.length
+        ? list.map(function (s, i) {
+          var ha = (s.haulers || []).reduce(function (a, h) { return a + haCount(h); }, 0);
+          var eq = (s.equipment || []).reduce(function (a, r) { return a + num(r.count); }, 0);
+          return '<div class="vrow"><span class="vn">' + arDigits(i + 1) + '</span>' +
+            '<span class="vt">' + esc(s.vessel || 'من غير اسم') + '</span>' +
+            '<span class="vm">' + arDigits(eq) + ' معدة · ' + arDigits(ha) + ' قلابة</span></div>';
+        }).join('')
+        : '<div class="empty2">مفيش مراكب مسجلة في الوردية دي لسه.</div>';
+    }
+    return list;
+  }
+
+  /* بيان جديد لمركب تانية — يحفظ الحالي ويكمّل على نفس الوردية */
+  function nextStatement() {
+    var st = collect();
+    var hasData = !!(st.vessel || st.client || st.cargo) ||
+      st.equipment.some(function (r) { return r.name || num(r.count); }) ||
+      st.haulers.some(function (h) { return h.party || (h.plates || []).length || num(h.count); });
+    var keep = { date: st.date, shift: st.shift, signer: st.signer };
+    if (hasData) {
+      if (!validate(st)) { toast('كمّل بيانات البيان الحالي الأول'); return; }
+      persist(st);
+      toast('اتحفظ البيان ' + pad8(st.serial) + ' — ابدأ بيان المركب اللي بعده');
+    }
+    var b = blankStatement();
+    b.date = keep.date; b.shift = keep.shift; b.signer = keep.signer;
+    current = null;
+    fillForm(b);
+    clearDraft();
+    refresh();
+    go('form');
+    window.scrollTo(0, 0);
+    var v = $('#f_vessel'); if (v) v.focus();
+  }
+
+  function vesselBlockHtml(st, i) {
+    var eq = (st.equipment || []).filter(function (r) { return r.name || num(r.count); });
+    var eqTotal = eq.reduce(function (a, r) { return a + num(r.count); }, 0);
+    var ha = (st.haulers || []).filter(function (h) { return h.party || haCount(h); });
+    var haTotal = ha.reduce(function (a, h) { return a + haCount(h); }, 0);
+    var stops = (st.stops || []).filter(function (x) { return x.machine || x.reason || x.duration; });
+
+    var eqRows = eq.map(function (r) {
+      return '<tr><td>' + esc(r.name) + '</td><td>' + (r.count !== '' && r.count != null ? arDigits(r.count) : '—') +
+        '</td><td>' + (r.details ? esc(r.details) : '—') + '</td></tr>';
+    }).join('') || '<tr><td colspan="3">—</td></tr>';
+
+    var haHtml = ha.map(function (h) {
+      var n = haCount(h);
+      var plates = (h.plates && h.plates.length)
+        ? h.plates.map(function (p) { return '<span class="plate">' + esc(p) + '</span>'; }).join('')
+        : (n > 0 ? '<span class="noreg">العدد ' + arDigits(n) + ' — اللوحات مش مسجلة</span>' : '<span class="noreg">لم تُسجل بعد</span>');
+      return '<div class="hblock"><div class="hbhead"><b>' + esc(h.party || '—') + '</b>' +
+        (h.place ? '<span class="tag">' + esc(h.place) + '</span>' : '') +
+        '<span class="cnt"><b>' + arDigits(n) + '</b> قلابة</span></div>' +
+        '<div class="plates">' + plates + '</div></div>';
+    }).join('') || '<div class="hblock"><div class="hbhead"><b>—</b><span class="cnt"><b>٠</b> قلابة</span></div></div>';
+
+    var stopsHtml = stops.length ? '<table class="stopt"><thead><tr><th>المعدة</th><th>السبب</th><th>المدة</th></tr></thead><tbody>' +
+      stops.map(function (x) {
+        return '<tr><td>' + (x.machine ? esc(x.machine) : '—') + '</td><td>' + (x.reason ? esc(x.reason) : '—') +
+          '</td><td>' + (x.duration ? esc(x.duration) : '—') + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<div class="noreg">لا توجد توقفات</div>';
+
+    return '<div class="pblock">' +
+      '<div class="vhead"><div class="vhr"><span class="vnum">' + arDigits(i + 1) + '</span>' +
+      '<b>' + esc(st.vessel || 'من غير اسم') + '</b>' +
+      (st.op ? '<span class="vop">' + esc(st.op) + '</span>' : '') + '</div>' +
+      '<div class="vhl">بيان ' + esc(pad8(st.serial)) + '</div></div>' +
+
+      '<div class="kv">' +
+      '<div class="kvc"><span>العميل</span><b>' + (st.client ? esc(st.client) : '—') + '</b></div>' +
+      '<div class="kvc"><span>نوع البضاعة</span><b>' + (st.cargo ? esc(st.cargo) : '—') + '</b></div>' +
+      '<div class="kvc"><span>مقاول الواشين</span><b>' + (st.contractor ? esc(st.contractor) : '—') + '</b></div>' +
+      '</div>' +
+
+      '<div class="sub"><h4>المعدات اللي شغالة</h4><span class="pill">' + arDigits(eqTotal) + ' معدة</span></div>' +
+      '<table class="eqt"><thead><tr><th>المعدة</th><th>العدد</th><th>التفاصيل</th></tr></thead><tbody>' + eqRows + '</tbody></table>' +
+
+      '<div class="sub"><h4>القلابات اللي شغالة</h4><span class="pill">' + arDigits(haTotal) + ' قلابة</span></div>' + haHtml +
+
+      '<div class="sub"><h4>التوقفات وأسبابها</h4></div>' + stopsHtml +
+
+      '<div class="sub"><h4>إنتاجية الوردية</h4></div>' +
+      '<div class="prod">' +
+      '<div class="pc"><span>عدد نقلات التخزين</span>' + (st.trips ? '<b>' + arDigits(st.trips) + '</b>' : '<span class="none">لم تُسجل بعد</span>') + '</div>' +
+      '<div class="pc"><span>ملاحظات</span><div class="txt">' + (st.notes ? esc(st.notes) : '—') + '</div></div>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function renderShiftSheet(list, meta) {
+    var totEq = 0, totHa = 0, totTrips = 0;
+    list.forEach(function (st) {
+      totEq += (st.equipment || []).reduce(function (a, r) { return a + num(r.count); }, 0);
+      totHa += (st.haulers || []).reduce(function (a, h) { return a + haCount(h); }, 0);
+      totTrips += num(st.trips);
+    });
+
+    var sumRows = list.map(function (st, i) {
+      var eq = (st.equipment || []).reduce(function (a, r) { return a + num(r.count); }, 0);
+      var ha = (st.haulers || []).reduce(function (a, h) { return a + haCount(h); }, 0);
+      return '<tr><td>' + arDigits(i + 1) + '</td><td class="vname">' + esc(st.vessel || '—') + '</td>' +
+        '<td>' + esc(st.op || '—') + '</td><td>' + esc(st.client || '—') + '</td><td>' + esc(st.cargo || '—') + '</td>' +
+        '<td>' + arDigits(eq) + '</td><td>' + arDigits(ha) + '</td><td>' + (st.trips ? arDigits(st.trips) : '—') + '</td></tr>';
+    }).join('');
+
+    var html =
+      '<div class="phead">' +
+      '<div class="prow1">' +
+      '<div class="pbrand"><img src="data:image/png;base64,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" alt="سيسكو ترانس">' +
+      '<div><div class="pn-ar">سيسكو ترانس</div><div class="pn-en"><span>SISCO</span><span>TRANS</span></div></div></div>' +
+      '<div class="pmeta">' +
+      '<div class="seqbox">مراكب الوردية <b>' + arDigits(list.length) + '</b></div>' +
+      '<div class="mrow"><span class="k">التاريخ</span><span class="v">' + esc(fmtDateAr(meta.date)) + '</span></div>' +
+      '<div class="mrow"><span class="k">الوردية</span><span class="v">' + esc(meta.shift) + '</span></div>' +
+      '</div></div>' +
+      '<div class="ptitle"><h2>بيان وردية مجمع</h2><div class="psub">كل مراكب الوردية في تقرير واحد</div></div>' +
+      '</div>' +
+
+      '<section><div class="shead"><span class="snum">▦</span><h3>ملخص الوردية</h3><i class="rule"></i></div>' +
+      '<table class="sumt"><thead><tr><th>#</th><th>المركب</th><th>العملية</th><th>العميل</th><th>البضاعة</th><th>معدات</th><th>قلابات</th><th>نقلات</th></tr></thead>' +
+      '<tbody>' + sumRows + '</tbody>' +
+      '<tfoot><tr><td colspan="5">الإجمالي</td><td>' + arDigits(totEq) + '</td><td>' + arDigits(totHa) + '</td><td>' + arDigits(totTrips) + '</td></tr></tfoot></table>' +
+      '</section>' +
+
+      list.map(vesselBlockHtml).join('') +
+
+      '<div class="pfoot"><div><b>سيسكو ترانس</b> — فرع ميناء دمياط</div>' +
+      '<div class="pg"><span>بيان مجمع · ' + arDigits(list.length) + ' مراكب</span></div></div>';
+
+    $('#sheet').innerHTML = html;
+    $('#sheet').classList.add('multi');
+    $('#pvTitle').textContent = 'بيان وردية ' + fmtDateAr(meta.date) + ' — ' + meta.shift;
+  }
+
+  var previewMode = 'single';
+  var shiftPreviewList = [];
+
+  function openShiftPreview() {
+    var m = currentShiftMeta();
+    var list = shiftStatements(m.date, m.shift);
+    if (!list.length) {
+      toast('مفيش مراكب مسجلة في الوردية دي — احفظ بيان الأول');
+      return;
+    }
+    shiftPreviewList = list;
+    previewMode = 'shift';
+    renderShiftSheet(list, m);
+    document.body.dataset.view = 'preview';
+    $('#app').hidden = true;
+    $('#sheetWrap').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  /* ============================================================
+     حفظ البيان كصورة
+     ============================================================ */
+  function drawShiftReport(list, meta) {
+    var W = 1240, PAD = 44, CW = W - PAD * 2;
+    var tmp = document.createElement('canvas');
+    tmp.width = W;
+    tmp.height = Math.max(1500, 700 + list.length * 900);
+    var c = tmp.getContext('2d');
+    c.direction = 'rtl';
+    c.textBaseline = 'middle';
+    var NAVY = '#2f3438', MUT = '#7d868f', ACC = '#00a9e8', LINE = '#dfe5ec', SOFT = '#f6f8fb';
+    function F(w, s) { return w + ' ' + s + 'px Cairo, "Segoe UI", Tahoma, sans-serif'; }
+    function T(s, x, y, font, color, align) {
+      c.font = font; c.fillStyle = color; c.textAlign = align || 'right';
+      c.fillText(String(s == null ? '' : s), x, y);
+    }
+    function wrap(s, maxW, font) {
+      c.font = font;
+      var words = String(s == null ? '' : s).split(/\s+/).filter(Boolean), out = [], cur = '';
+      words.forEach(function (w) {
+        var t = cur ? cur + ' ' + w : w;
+        if (c.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else { cur = t; }
+      });
+      out.push(cur);
+      return out;
+    }
+    function rr(x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    var y = 0;
+    c.fillStyle = NAVY; c.fillRect(0, 0, W, 128);
+    c.fillStyle = ACC; c.fillRect(0, 128, W, 6);
+    T('سيسكو ترانس', W - PAD, 46, F(800, 30), '#ffffff');
+    T('بيان وردية مجمع — تفريغ المراكب والشحن', W - PAD, 86, F(600, 21), '#b9c4cd');
+    T(fmtDateAr(meta.date) + ' · وردية ' + meta.shift, PAD, 46, F(800, 23), '#ffffff', 'left');
+    T('عدد المراكب: ' + arDigits(list.length), PAD, 86, F(600, 20), '#b9c4cd', 'left');
+    y = 168;
+
+    /* ملخص */
+    var cols = ['#', 'المركب', 'العملية', 'العميل', 'البضاعة', 'معدات', 'قلابات', 'نقلات'];
+    var cw = [48, 296, 92, 214, 214, 92, 104, 92];
+    function tableRow(cells, yy, h, bg, font, color) {
+      var x = W - PAD;
+      c.fillStyle = bg; c.fillRect(PAD, yy, CW, h);
+      cells.forEach(function (v, i) {
+        var w = cw[i];
+        if (i === 1) T(v, x - 12, yy + h / 2, font, color, 'right');
+        else T(v, x - w / 2, yy + h / 2, font, color, 'center');
+        x -= w;
+      });
+      c.strokeStyle = LINE; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(PAD, yy + h); c.lineTo(PAD + CW, yy + h); c.stroke();
+    }
+    T('ملخص الوردية', W - PAD, y, F(800, 20), NAVY);
+    y += 26;
+    tableRow(cols, y, 44, NAVY, F(700, 18), '#ffffff');
+    y += 44;
+    var totEq = 0, totHa = 0, totTrips = 0;
+    list.forEach(function (st, i) {
+      var eq = (st.equipment || []).reduce(function (a, r) { return a + num(r.count); }, 0);
+      var ha = (st.haulers || []).reduce(function (a, h) { return a + haCount(h); }, 0);
+      totEq += eq; totHa += ha; totTrips += num(st.trips);
+      tableRow([arDigits(i + 1), st.vessel || '—', st.op || '—', st.client || '—', st.cargo || '—',
+        arDigits(eq), arDigits(ha), st.trips ? arDigits(st.trips) : '—'],
+        y, 42, i % 2 ? '#ffffff' : SOFT, F(600, 18), NAVY);
+      y += 42;
+    });
+    tableRow(['', 'الإجمالي', '', '', '', arDigits(totEq), arDigits(totHa), arDigits(totTrips)],
+      y, 44, '#eaf6fd', F(800, 18), NAVY);
+    y += 44 + 30;
+
+    /* كل مركب */
+    list.forEach(function (st, idx) {
+      var eq = (st.equipment || []).filter(function (r) { return r.name || num(r.count); });
+      var eqTotal = eq.reduce(function (a, r) { return a + num(r.count); }, 0);
+      var ha = (st.haulers || []).filter(function (h) { return h.party || haCount(h); });
+      var haTotal = ha.reduce(function (a, h) { return a + haCount(h); }, 0);
+      var stops = (st.stops || []).filter(function (x) { return x.machine || x.reason || x.duration; });
+
+      if (idx > 0) { y += 8; c.strokeStyle = LINE; c.beginPath(); c.moveTo(PAD, y); c.lineTo(W - PAD, y); c.stroke(); y += 26; }
+
+      /* عنوان المركب */
+      c.fillStyle = '#eaf6fd'; rr(PAD, y, CW, 52, 10); c.fill();
+      T(arDigits(idx + 1) + ' · ' + (st.vessel || 'من غير اسم'), W - PAD - 16, y + 26, F(800, 22), NAVY);
+      T('بيان ' + pad8(st.serial), PAD + 16, y + 26, F(600, 18), MUT, 'left');
+      y += 52 + 14;
+
+      /* بيانات الشحنة */
+      var meta1 = [['العميل', st.client], ['البضاعة', st.cargo], ['مقاول الواشين', st.contractor]];
+      var x0 = W - PAD;
+      meta1.forEach(function (kv) {
+        var w = CW / 3;
+        T(kv[0], x0 - 8, y + 10, F(600, 15), MUT);
+        T(kv[1] || '—', x0 - 8, y + 34, F(700, 18), NAVY);
+        x0 -= w;
+      });
+      y += 56;
+
+      /* المعدات */
+      T('المعدات اللي شغالة', W - PAD, y + 8, F(800, 18), NAVY);
+      T(arDigits(eqTotal) + ' معدة', PAD, y + 8, F(700, 16), ACC, 'left');
+      y += 26;
+      var eqw = [CW * 0.46, CW * 0.12, CW * 0.42];
+      (function () {
+        var x = W - PAD;
+        c.fillStyle = SOFT; c.fillRect(PAD, y, CW, 36);
+        ['المعدة', 'العدد', 'التفاصيل'].forEach(function (h, i) {
+          T(h, x - (i === 0 ? 12 : eqw[i] / 2), y + 18, F(700, 16), MUT, i === 0 ? 'right' : 'center');
+          x -= eqw[i];
+        });
+        y += 36;
+      })();
+      if (!eq.length) {
+        c.fillStyle = '#ffffff'; c.fillRect(PAD, y, CW, 36);
+        T('—', W - PAD - 12, y + 18, F(600, 16), MUT);
+        y += 36;
+      }
+      eq.forEach(function (r, ri) {
+        c.fillStyle = ri % 2 ? '#ffffff' : '#fbfcfe'; c.fillRect(PAD, y, CW, 38);
+        var x = W - PAD;
+        T(r.name || '—', x - 12, y + 19, F(600, 17), NAVY);
+        T(r.count !== '' && r.count != null ? arDigits(r.count) : '—', x - eqw[0] - eqw[1] / 2, y + 19, F(600, 17), NAVY, 'center');
+        var det = wrap(r.details || '—', eqw[2] - 24, F(600, 15));
+        T(det[0], x - eqw[0] - eqw[1] - 12, y + 19, F(600, 15), MUT);
+        c.strokeStyle = LINE; c.beginPath(); c.moveTo(PAD, y + 38); c.lineTo(W - PAD, y + 38); c.stroke();
+        y += 38;
+      });
+      y += 22;
+
+      /* القلابات */
+      T('القلابات اللي شغالة', W - PAD, y + 8, F(800, 18), NAVY);
+      T(arDigits(haTotal) + ' قلابة', PAD, y + 8, F(700, 16), ACC, 'left');
+      y += 30;
+      if (!ha.length) { T('لم تُسجل بعد', W - PAD, y, F(600, 16), MUT); y += 30; }
+      ha.forEach(function (h) {
+        var n = haCount(h);
+        T((h.party || '—') + (h.place ? ' · ' + h.place : ''), W - PAD, y + 12, F(700, 17), NAVY);
+        T(arDigits(n) + ' قلابة', PAD, y + 12, F(700, 16), MUT, 'left');
+        y += 28;
+        /* شرائح اللوحات */
+        var plates = (h.plates && h.plates.length) ? h.plates.slice() : [];
+        if (!plates.length) {
+          T(n > 0 ? 'العدد ' + arDigits(n) + ' — اللوحات مش مسجلة' : 'لم تُسجل بعد', W - PAD, y + 8, F(600, 15), MUT);
+          y += 30;
+        } else {
+          var x = W - PAD, chipH = 32, gap = 8;
+          plates.forEach(function (p) {
+            c.font = F(700, 17);
+            var w = Math.max(74, c.measureText(p).width + 30);
+            if (x - w < PAD) { x = W - PAD; y += chipH + gap; }
+            c.strokeStyle = '#cfd8e3'; c.lineWidth = 1;
+            c.fillStyle = '#ffffff';
+            rr(x - w, y, w, chipH, 9); c.fill(); c.stroke();
+            c.direction = 'ltr';
+            T(p, x - w / 2, y + chipH / 2, F(700, 17), NAVY, 'center');
+            c.direction = 'rtl';
+            x -= w + gap;
+          });
+          y += chipH + 14;
+        }
+        y += 6;
+      });
+      y += 14;
+
+      /* التوقفات */
+      if (stops.length) {
+        T('التوقفات وأسبابها', W - PAD, y + 8, F(800, 18), NAVY);
+        y += 28;
+        var sw = [CW * 0.36, CW * 0.44, CW * 0.20];
+        var x2 = W - PAD;
+        c.fillStyle = SOFT; c.fillRect(PAD, y, CW, 34);
+        ['المعدة', 'السبب', 'المدة'].forEach(function (h, i) {
+          T(h, x2 - (i === 0 ? 12 : sw[i] / 2), y + 17, F(700, 16), MUT, i === 0 ? 'right' : 'center');
+          x2 -= sw[i];
+        });
+        y += 34;
+        stops.forEach(function (s2, si) {
+          c.fillStyle = si % 2 ? '#ffffff' : '#fbfcfe'; c.fillRect(PAD, y, CW, 36);
+          var x3 = W - PAD;
+          T(s2.machine || '—', x3 - 12, y + 18, F(600, 16), NAVY);
+          T(s2.reason || '—', x3 - sw[0] - sw[1] / 2, y + 18, F(600, 16), NAVY, 'center');
+          T(s2.duration || '—', x3 - sw[0] - sw[1] - sw[2] / 2, y + 18, F(600, 16), NAVY, 'center');
+          c.strokeStyle = LINE; c.beginPath(); c.moveTo(PAD, y + 36); c.lineTo(W - PAD, y + 36); c.stroke();
+          y += 36;
+        });
+        y += 20;
+      }
+
+      /* الإنتاجية */
+      T('إنتاجية الوردية', W - PAD, y + 8, F(800, 18), NAVY);
+      y += 28;
+      T('عدد نقلات التخزين: ' + (st.trips ? arDigits(st.trips) : 'لم تُسجل بعد'), W - PAD, y + 8, F(600, 17), NAVY);
+      y += 28;
+      if (st.notes) {
+        var nl = wrap('ملاحظات: ' + st.notes, CW - 20, F(600, 16));
+        nl.forEach(function (l) { T(l, W - PAD, y + 6, F(600, 16), MUT); y += 24; });
+      }
+      y += 18;
+    });
+
+    /* تذييل */
+    y += 10;
+    c.strokeStyle = LINE; c.beginPath(); c.moveTo(PAD, y); c.lineTo(W - PAD, y); c.stroke();
+    y += 26;
+    T('سيسكو ترانس — فرع ميناء دمياط', W - PAD, y, F(700, 17), NAVY);
+    T(fmtDateAr(meta.date) + ' · وردية ' + meta.shift, PAD, y, F(600, 16), MUT, 'left');
+    y += 40;
+
+    var out = document.createElement('canvas');
+    out.width = W;
+    out.height = Math.ceil(y);
+    out.getContext('2d').drawImage(tmp, 0, 0, W, out.height, 0, 0, W, out.height);
+    return out;
+  }
+
+  function downloadBlob(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+
+  function saveAsImage() {
+    var list = previewMode === 'shift' ? shiftPreviewList.slice() : (current ? [current] : []);
+    if (!list.length) { toast('مفيش بيانات تتحفظ كصورة'); return; }
+    var meta = { date: list[0].date, shift: list[0].shift };
+    toast('بجهّز الصورة…');
+    var go = function () {
+      try {
+        var cv = drawShiftReport(list, meta);
+        cv.toBlob(function (blob) {
+          if (!blob) { toast('مش قادر أعمل الصورة — استخدم طباعة / PDF'); return; }
+          var name = 'بيان-' + (list.length > 1 ? 'وردية-' : '') + (meta.date || todayISO()) + '-' + (meta.shift || '') + '.png';
+          downloadBlob(blob, name);
+          toast('اتحفظت الصورة في التنزيلات — جاهزة تبعتها للإدارة');
+        }, 'image/png');
+      } catch (e) {
+        toast('مش قادر أعمل الصورة: ' + e.message);
+      }
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go).catch(go);
+    else go();
+  }
+
   function showPreview(st) {
+    previewMode = 'single';
+    $('#sheet').classList.remove('multi');
     renderSheet(st);
     current = st;
     document.body.dataset.view = 'preview';
@@ -1558,6 +2058,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     var lp = $('#listPill'); if (lp) lp.textContent = arDigits(DB.statements.length);
     refreshSuggestions();
     if (document.body.dataset.view === 'list') renderList();
+    renderShiftInfo();
     totals();
   }
 
@@ -1579,14 +2080,14 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
 
     $('#f_shift').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      setSeg('f_shift', b.dataset.v); touch();
+      setSeg('f_shift', b.dataset.v); touch(); renderShiftInfo();
     });
     $('#f_op').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       setSeg('f_op', b.dataset.v); touch();
     });
 
-    $('#f_date').addEventListener('change', function () { $('#dateHint').textContent = fmtDateAr($('#f_date').value); });
+    $('#f_date').addEventListener('change', function () { $('#dateHint').textContent = fmtDateAr($('#f_date').value); renderShiftInfo(); });
     ['#f_date', '#f_vessel', '#f_client', '#f_cargo', '#f_contractor', '#f_trips', '#f_notes', '#f_signer']
       .forEach(function (sel) {
         $(sel).addEventListener('input', touch);
@@ -1638,11 +2139,16 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       go('form');
     });
     $('#btnEdit').addEventListener('click', function () {
+      if (previewMode === 'shift') { closePreview(); go('list'); window.scrollTo(0, 0); return; }
       if (current) fillForm(JSON.parse(JSON.stringify(current)));
       closePreview();
       go('form');
       window.scrollTo(0, 0);
     });
+    $('#btnImg').addEventListener('click', saveAsImage);
+    $('#btnNext').addEventListener('click', nextStatement);
+    $('#btnShiftReport').addEventListener('click', openShiftPreview);
+    $('#btnShiftReport2').addEventListener('click', openShiftPreview);
     $('#btnPrint').addEventListener('click', function () { window.print(); });
 
     $('#btnParse').addEventListener('click', function () {
@@ -1681,7 +2187,10 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     });
 
     window.addEventListener('beforeprint', function () {
-      if (document.body.dataset.view !== 'preview') renderSheet(collect());
+      if (document.body.dataset.view === 'preview') return;
+      previewMode = 'single';
+      $('#sheet').classList.remove('multi');
+      renderSheet(collect());
     });
   }
 
