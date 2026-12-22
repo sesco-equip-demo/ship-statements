@@ -197,6 +197,32 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
 }
 .toast.show{opacity:1;transform:none}
 
+
+/* ---------- الذاكرة: اقتراحات تحت كل خانة ---------- */
+.memrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.memrow:empty{display:none}
+.memchip{
+  border:1px solid #cbe9f8;background:#eef7fd;color:#0a6f94;border-radius:999px;
+  padding:5px 11px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5
+}
+.memchip:active{background:#dcf0fb}
+@media (hover:hover) and (pointer:fine){ .memchip:hover{background:#e2f4fe} }
+@media (hover:none),(pointer:coarse){ .memchip{min-height:36px;font-size:13.5px} }
+
+/* ---------- مؤشر الحفظ ---------- */
+.savestate{
+  display:flex;align-items:center;gap:7px;font-size:12px;color:#4b5563;
+  background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;
+  margin:0 2px 12px;width:fit-content;max-width:100%;line-height:1.5
+}
+.savestate b{color:var(--navy);font-weight:800}
+.savestate .dot{width:8px;height:8px;border-radius:50%;background:#1f9d6b;flex:none;box-shadow:0 0 0 3px rgba(31,157,107,.15)}
+.savestate.saving .dot{background:#f0b429;box-shadow:0 0 0 3px rgba(240,180,41,.18)}
+
+/* ---------- زر آخر بيان ---------- */
+.lastbtn{margin-inline-start:auto;padding:7px 12px;font-size:12.5px;min-height:34px;border-radius:11px}
+
 /* ================= المعاينة ================= */
 #sheetWrap{background:#e9eef4;min-height:100vh;padding:0 0 30px}
 .pvbar{
@@ -352,8 +378,10 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     <!-- ============ بيان جديد ============ -->
     <section id="view-form">
 
+      <div class="savestate" id="saveState"><span class="dot"></span> <b>محفوظ على الجهاز</b> — كل اللي بتكتبه بيتسجل أوتوماتيك</div>
+
       <div class="card">
-        <h2><span class="n">١</span> بيانات الشحنة</h2>
+        <h2><span class="n">١</span> بيانات الشحنة <button class="btn small ghost lastbtn" id="btnLast" type="button">آخر بيان</button></h2>
         <div class="grid">
           <div class="field">
             <label for="f_date">التاريخ</label>
@@ -433,7 +461,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
         </div>
       </div>
 
-      <p class="hint" id="formHint">البيان بيتحفظ على الجهاز نفسه. اعمل نسخة احتياطية من التاب التالت لو مسحت بيانات المتصفح.</p>
+      <p class="hint" id="formHint">كل حاجة بتتسجل على الجهاز أوتوماتيك — حتى لو قفلت الصفحة وفتحتها تاني هتلاقي اللي كنت بتكتبه. ولو مسحت بيانات المتصفح، رجّعها من النسخة الاحتياطية.</p>
     </section>
 
     <!-- ============ البيانات ============ -->
@@ -564,6 +592,63 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
   }
 
+  /* ---------- الذاكرة: بيفتكر كل اللي اتسجل وبيرجّعه كاقتراحات ---------- */
+  function remember(kind, value) {
+    var v = (value || '').trim();
+    if (!v) return;
+    if (!DB.memory) DB.memory = {};
+    var arr = DB.memory[kind] || (DB.memory[kind] = []);
+    var i = arr.indexOf(v);
+    if (i === 0) return;
+    if (i > 0) arr.splice(i, 1);
+    arr.unshift(v);
+    if (arr.length > 25) arr.length = 25;
+    saveDB();
+  }
+
+  function attachMem(input, kind, opts) {
+    opts = opts || {};
+    var row = document.createElement('div');
+    row.className = 'memrow';
+    (input.closest('.field') || input.parentNode).appendChild(row);
+    function draw() {
+      row.innerHTML = '';
+      var vals = (DB.memory[kind] || []).slice(0, opts.limit || 4);
+      vals.forEach(function (v) {
+        if (v === input.value) return;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'memchip';
+        b.textContent = v;
+        b.title = 'استخدم ' + v;
+        b.addEventListener('click', function () {
+          if (opts.onPick) opts.onPick(v);
+          else {
+            input.value = v;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          draw();
+        });
+        row.appendChild(b);
+      });
+      if (!row.children.length) row.innerHTML = '';
+    }
+    input.addEventListener('blur', function () { remember(kind, input.value); draw(); });
+    input.addEventListener('change', function () { remember(kind, input.value); draw(); });
+    draw();
+    return row;
+  }
+
+  function setSaveState(mode) {
+    var el = $('#saveState');
+    if (!el) return;
+    el.classList.toggle('saving', mode === 'saving');
+    el.innerHTML = mode === 'saving'
+      ? '<span class="dot"></span> بيتحفظ…'
+      : '<span class="dot"></span> <b>محفوظ على الجهاز</b> — كل اللي بتكتبه بيتسجل أوتوماتيك';
+  }
+
   /* ---------- قاعدة البيانات ---------- */
   var DB = { statements: [], counter: 0, settings: { signer: '' } };
 
@@ -576,10 +661,15 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
           DB.statements = o.statements;
           DB.counter = +o.counter || 0;
           DB.settings = o.settings || { signer: '' };
+          if (o.memory && typeof o.memory === 'object') DB.memory = o.memory;
         }
       }
     } catch (e) { /* بيانات تالفة: نبدأ فاضي */ }
     if (!DB.settings) DB.settings = { signer: '' };
+    if (!DB.memory || typeof DB.memory !== 'object') DB.memory = {};
+    ['vessel','client','cargo','contractor','party','machine','reason','plate'].forEach(function (k) {
+      if (!Array.isArray(DB.memory[k])) DB.memory[k] = [];
+    });
     var mx = 0;
     DB.statements.forEach(function (s) { mx = Math.max(mx, +s.serial || 0); });
     if (DB.counter < mx) DB.counter = mx;
@@ -633,6 +723,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     var name = w.querySelector('.e_name'), count = w.querySelector('.e_count'), det = w.querySelector('.e_details');
     name.value = r.name || ''; count.value = r.count || ''; det.value = r.details || '';
     name.addEventListener('input', function () { r.name = name.value; touch(); });
+    attachMem(name, 'machine', { limit: 4 });
     count.addEventListener('input', function () { r.count = count.value; touch(); totals(); });
     det.addEventListener('input', function () { r.details = det.value; touch(); });
     w.querySelector('.del').addEventListener('click', function () {
@@ -697,6 +788,11 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     }
 
     party.addEventListener('input', function () { h.party = party.value; touch(); });
+    attachMem(party, 'party', { limit: 4 });
+    attachMem(plateIn, 'plate', {
+      limit: 6,
+      onPick: function (v) { plateIn.value = v; addPlate(); }
+    });
     place.addEventListener('input', function () { h.place = place.value; touch(); });
     count.addEventListener('input', function () { h.count = count.value; touch(); totals(); });
     w.querySelector('.h_addplate').addEventListener('click', addPlate);
@@ -727,7 +823,9 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     var m = w.querySelector('.s_machine'), r = w.querySelector('.s_reason'), d = w.querySelector('.s_duration');
     m.value = s.machine || ''; r.value = s.reason || ''; d.value = s.duration || '';
     m.addEventListener('input', function () { s.machine = m.value; touch(); });
+    attachMem(m, 'machine', { limit: 3 });
     r.addEventListener('input', function () { s.reason = r.value; touch(); });
+    attachMem(r, 'reason', { limit: 4 });
     d.addEventListener('input', function () { s.duration = d.value; touch(); });
     w.querySelector('.del').addEventListener('click', function () {
       stRows.splice(i, 1);
@@ -771,8 +869,15 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
 
   function touch() {
     formDirty = true;
+    setSaveState('saving');
     clearTimeout(touch._t);
-    touch._t = setTimeout(saveDraft, 500);
+    touch._t = setTimeout(function () { saveDraft(); setSaveState('saved'); }, 150);
+  }
+
+  function flushDraft() {
+    if (!formDirty) return;
+    clearTimeout(touch._t);
+    saveDraft();
   }
 
   function saveDraft() {
@@ -847,6 +952,13 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
   }
 
   function persist(st) {
+    remember('vessel', st.vessel);
+    remember('client', st.client);
+    remember('cargo', st.cargo);
+    remember('contractor', st.contractor);
+    st.equipment.forEach(function (r) { remember('machine', r.name); });
+    st.haulers.forEach(function (h) { remember('party', h.party); (h.plates || []).forEach(function (p) { remember('plate', p); }); });
+    st.stops.forEach(function (s) { remember('reason', s.reason); remember('machine', s.machine); });
     var now = new Date().toISOString();
     if (st.id) {
       var i = DB.statements.findIndex(function (x) { return x.id === st.id; });
@@ -1112,7 +1224,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
   function wipeAll() {
     if (!DB.statements.length) { toast('مفيش بيانات'); return; }
     if (!confirm('هتمسح كل البيانات المحفوظة على الجهاز. متأكد؟')) return;
-    DB = { statements: [], counter: 0, settings: { signer: '' } };
+    DB = { statements: [], counter: 0, settings: { signer: '' }, memory: {} };
     saveDB(); clearDraft();
     current = null; fillForm(blankStatement()); refresh();
     toast('اتمسحت البيانات');
@@ -1200,6 +1312,23 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       .forEach(function (sel) {
         $(sel).addEventListener('input', touch);
       });
+    attachMem($('#f_vessel'), 'vessel', { limit: 4 });
+    attachMem($('#f_client'), 'client', { limit: 4 });
+    attachMem($('#f_cargo'), 'cargo', { limit: 4 });
+    attachMem($('#f_contractor'), 'contractor', { limit: 4 });
+
+    $('#btnLast').addEventListener('click', function () {
+      var last = sorted()[0];
+      if (!last) { toast('مفيش بيان محفوظ لسه'); return; }
+      $('#f_vessel').value = last.vessel || '';
+      $('#f_client').value = last.client || '';
+      $('#f_cargo').value = last.cargo || '';
+      $('#f_contractor').value = last.contractor || '';
+      if (last.signer) $('#f_signer').value = last.signer;
+      setSeg('f_op', last.op || 'تفريغ');
+      touch();
+      toast('جبت بيانات آخر بيان — عدّل اللي تحبه واحفظ');
+    });
 
     $('#eqAdd').addEventListener('click', function () {
       eqRows.push({ name: '', count: '', details: '' });
@@ -1245,6 +1374,11 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     });
     $('#btnWipe').addEventListener('click', wipeAll);
 
+    window.addEventListener('pagehide', flushDraft);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') flushDraft();
+    });
+
     window.addEventListener('beforeprint', function () {
       if (document.body.dataset.view !== 'preview') renderSheet(collect());
     });
@@ -1265,6 +1399,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     }
     refresh();
     go('form');
+    setSaveState('saved');
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       navigator.serviceWorker.register('sw.js').catch(function () { });
     }
