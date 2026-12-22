@@ -551,7 +551,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       </div>
 
       <p class="hint" id="formHint">كل حاجة بتتسجل على الجهاز أوتوماتيك — حتى لو قفلت الصفحة وفتحتها تاني هتلاقي اللي كنت بتكتبه. ولو مسحت بيانات المتصفح، رجّعها من النسخة الاحتياطية.</p>
-      <div class="verline">الإصدار <b id="appVer">١٣</b> · تحديث تلقائي</div>
+      <div class="verline">الإصدار <b id="appVer">١٤</b> · تحديث تلقائي</div>
     </section>
 
     <!-- ============ البيانات ============ -->
@@ -743,7 +743,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
 
   var LS_DB = 'sesco_ship_stmt_v1';
   var LS_DRAFT = 'sesco_ship_stmt_draft_v1';
-  var APP_VER = '١٣';
+  var APP_VER = '١٤';
   var AR = '٠١٢٣٤٥٦٧٨٩';
 
   var $ = function (s) { return document.querySelector(s); };
@@ -1009,6 +1009,8 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       pin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); add(); } });
       el.querySelector('.del').addEventListener('click', function () {
         if (!confirm('تحذف «' + (c.name || 'بدون اسم') + '» وكل قلاباته؟')) return;
+        DB.rosterTomb = DB.rosterTomb || {};
+        DB.rosterTomb[c.id] = new Date().toISOString();
         DB.roster.splice(ci, 1);
         saveDB(); renderRoster();
       });
@@ -2381,6 +2383,9 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       if (!c || !c.id) return;
       out.push({ id: c.id, kind: 'roster', data: c, updated_at: c.updatedAt || nowIso(), deleted: false });
     });
+    if (db.rosterTomb) Object.keys(db.rosterTomb).forEach(function (id) {
+      out.push({ id: id, kind: 'roster', data: {}, updated_at: db.rosterTomb[id] || nowIso(), deleted: true });
+    });
     out.push({
       id: 'meta', kind: 'meta', updated_at: nowIso(), deleted: false,
       data: { counter: db.counter || 0, settings: db.settings || {}, memory: db.memory || {} }
@@ -2395,6 +2400,8 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     (db.statements || []).forEach(function (s) { stById[s.id] = s; });
     (db.roster || []).forEach(function (c) { roById[c.id] = c; });
     (db.tombstones || []).forEach(function (id) { tomb[id] = 1; tombAt[id] = (db.tombAt && db.tombAt[id]) || ''; });
+    var roTomb = {};
+    if (db.rosterTomb) Object.keys(db.rosterTomb).forEach(function (k) { roTomb[k] = db.rosterTomb[k]; });
 
     (records || []).forEach(function (r) {
       if (!r || !r.id) return;
@@ -2409,9 +2416,14 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
           var cur = stById[r.id];
           if (!cur || String(r.updated_at) >= String(cur.updatedAt || '')) stById[r.id] = r.data;
         }
-      } else if (r.kind === 'roster' && !r.deleted) {
-        var c = roById[r.id];
-        if (!c || String(r.updated_at) >= String(c.updatedAt || '')) roById[r.id] = r.data;
+      } else if (r.kind === 'roster') {
+        if (r.deleted) {
+          delete roById[r.id];
+          if (!roTomb[r.id] || String(r.updated_at) > String(roTomb[r.id])) roTomb[r.id] = r.updated_at;
+        } else if (!roTomb[r.id]) {
+          var c = roById[r.id];
+          if (!c || String(r.updated_at) >= String(c.updatedAt || '')) roById[r.id] = r.data;
+        }
       } else if (r.kind === 'meta' && r.data) {
         db.counter = Math.max(+db.counter || 0, +r.data.counter || 0);
         db.settings = db.settings || {};
@@ -2425,7 +2437,9 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     });
 
     db.statements = Object.keys(stById).map(function (k) { return stById[k]; });
+    Object.keys(roTomb).forEach(function (k) { delete roById[k]; });
     db.roster = Object.keys(roById).map(function (k) { return roById[k]; });
+    db.rosterTomb = roTomb;
     db.tombstones = Object.keys(tomb);
     db.tombAt = tombAt;
     window.Store.saveLocal ? window.Store.saveLocal(db) : localStorage.setItem('sesco_ship_stmt_v1', JSON.stringify(db));
