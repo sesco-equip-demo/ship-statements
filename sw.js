@@ -1,5 +1,5 @@
 /* تخزين التطبيق على الجهاز — يشتغل أوفلاين، وبيجيب أي نسخة جديدة أول ما النت يبقى موجود */
-const CACHE = 'sesco-ship-stmt-v12';
+const CACHE = 'sesco-ship-stmt-v13';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -32,6 +32,10 @@ self.addEventListener('message', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  /* طلبات السيرفر (API) مالهاش كاش خالص — لازم تروح للنت كل مرة */
+  let sameOrigin = false;
+  try { sameOrigin = new URL(req.url).origin === self.location.origin; } catch (err) { sameOrigin = false; }
+  if (!sameOrigin || req.url.indexOf('/api/') > -1) return;
   const isDoc = req.mode === 'navigate' || ((req.headers.get('accept') || '').indexOf('text/html') !== -1);
 
   if (isDoc) {
