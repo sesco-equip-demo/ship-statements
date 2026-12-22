@@ -223,6 +223,36 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
 /* ---------- زر آخر بيان ---------- */
 .lastbtn{margin-inline-start:auto;padding:7px 12px;font-size:12.5px;min-height:34px;border-radius:11px}
 
+
+/* ---------- قلابات المقاولين: قائمة + اختيار ---------- */
+.parseinfo{font-size:12.5px;color:#0a6f94;font-weight:700;margin:8px 0 2px;min-height:18px;line-height:1.7}
+#btnParse{width:100%;margin-top:6px}
+.rcard{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:#f9fbfe}
+.rhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rname{flex:1;min-width:0;font-family:inherit;font-size:15px;font-weight:800;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+.rcount{font-size:12px;font-weight:800;color:#5b6670;background:#eef4f8;border:1px solid #dbe3ec;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.rhead .del{background:none;border:none;color:var(--danger);font-size:12.5px;cursor:pointer;padding:6px;min-height:36px}
+.rcard .plates{border:0;background:none;padding:0;min-height:0;margin-bottom:8px}
+.rcard .plateadd{margin-top:0}
+
+.pickwrap{margin-top:10px;padding:10px 0 2px;border-top:1px dashed #dbe3ee}
+.pickhead{font-size:12px;color:var(--muted);font-weight:700;margin:6px 0 2px}
+.pickwrap .memrow{margin-top:4px}
+.rchip{
+  border:1px solid #cbe9f8;background:#fff;color:#0a6f94;border-radius:999px;
+  padding:7px 12px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;line-height:1.5
+}
+.rchip.on{background:#00a9e8;border-color:#00a9e8;color:#fff}
+.platepick{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.platepick:empty{display:none}
+.platechip{
+  border:1px solid #cfd9e4;background:#fff;color:var(--navy);border-radius:10px;
+  padding:8px 12px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;
+  direction:ltr;unicode-bidi:embed;min-width:64px;text-align:center;line-height:1.4
+}
+.platechip.on{background:#0f9d58;border-color:#0f9d58;color:#fff}
+@media (hover:none),(pointer:coarse){ .rchip,.platechip{min-height:42px} }
+
 /* ================= المعاينة ================= */
 #sheetWrap{background:#e9eef4;min-height:100vh;padding:0 0 30px}
 .pvbar{
@@ -370,6 +400,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
   <nav class="tabs" id="tabs">
     <button class="tab active" type="button" data-go="form">بيان جديد</button>
     <button class="tab" type="button" data-go="list">البيانات <span class="tab-n" id="listCount">0</span></button>
+    <button class="tab" type="button" data-go="roster">القلابات</button>
     <button class="tab" type="button" data-go="backup">نسخة احتياطية</button>
   </nav>
 
@@ -469,6 +500,29 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       <div class="card">
         <h2>البيانات المحفوظة</h2>
         <div id="listBox"></div>
+      </div>
+    </section>
+
+    <!-- ============ القلابات ============ -->
+    <section id="view-roster" hidden>
+      <div class="card">
+        <h2><span class="n">▦</span> قلابات المقاولين</h2>
+        <p class="p">الصق هنا قلابات كل المقاولين مرة واحدة — اسم المقاول وتحته لوحاته. وبعدين في البيان تختار المقاول وتختار لوحاته واحدة واحدة.</p>
+        <div class="field">
+          <label for="rosterPaste">الصق القائمة هنا</label>
+          <textarea id="rosterPaste" rows="7" placeholder="السيد الجميل 6386 1249 9187 8185
+العبد 1396 8596 8683
+مصطفى رأفت
+1122 3344 5566"></textarea>
+        </div>
+        <div class="parseinfo" id="parseInfo"></div>
+        <button class="btn gold" id="btnParse" type="button">اقرأ القائمة وضيفها</button>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">▤</span> قائمة القلابات المحفوظة <span class="pill" id="rosterPill">٠</span></h2>
+        <div id="rosterList"></div>
+        <button class="btn ghost small addbtn" id="rosterAdd" type="button">+ مقاول جديد</button>
       </div>
     </section>
 
@@ -662,6 +716,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
           DB.counter = +o.counter || 0;
           DB.settings = o.settings || { signer: '' };
           if (o.memory && typeof o.memory === 'object') DB.memory = o.memory;
+          if (Array.isArray(o.roster)) DB.roster = o.roster;
         }
       }
     } catch (e) { /* بيانات تالفة: نبدأ فاضي */ }
@@ -670,6 +725,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     ['vessel','client','cargo','contractor','party','machine','reason','plate'].forEach(function (k) {
       if (!Array.isArray(DB.memory[k])) DB.memory[k] = [];
     });
+    if (!Array.isArray(DB.roster)) DB.roster = [];
     var mx = 0;
     DB.statements.forEach(function (s) { mx = Math.max(mx, +s.serial || 0); });
     if (DB.counter < mx) DB.counter = mx;
@@ -677,6 +733,127 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
   function saveDB() {
     try { localStorage.setItem(LS_DB, JSON.stringify(DB)); }
     catch (e) { toast('مش قادر يحفظ على الجهاز. اعمل نسخة احتياطية بسرعة.'); }
+  }
+
+  /* ============================================================
+     قلابات المقاولين (قائمة محفوظة)
+     ============================================================ */
+  function normDigits(s) {
+    return String(s || '').replace(/[٠-٩]/g, function (d) { return String(AR.indexOf(d)); });
+  }
+
+  function parseRoster(text) {
+    var lines = String(text || '').split(/\r?\n/);
+    var out = [], cur = null;
+    lines.forEach(function (raw) {
+      var line = normDigits(raw).trim();
+      if (!line) return;
+      var tokens = line.split(/[\s,،;؛|\/\\\-–—_\t]+/).filter(Boolean);
+      if (!tokens.length) return;
+      var plates = [], nameParts = [];
+      tokens.forEach(function (t) {
+        if (/^\d{3,8}$/.test(t)) plates.push(t);
+        else nameParts.push(t);
+      });
+      if (nameParts.length) {
+        cur = { name: nameParts.join(' ').trim(), plates: [] };
+        out.push(cur);
+      }
+      if (plates.length) {
+        if (!cur) { cur = { name: '', plates: [] }; out.push(cur); }
+        plates.forEach(function (p) { if (cur.plates.indexOf(p) < 0) cur.plates.push(p); });
+      }
+    });
+    return out.filter(function (c) { return c.name || c.plates.length; });
+  }
+
+  function mergeRoster(list) {
+    var addedC = 0, addedP = 0, updated = 0;
+    list.forEach(function (c) {
+      var name = (c.name || '').trim();
+      var hit = null;
+      if (name) hit = DB.roster.filter(function (x) { return x.name === name; })[0];
+      if (!hit && !name) hit = DB.roster.filter(function (x) { return !x.name; })[0];
+      if (!hit) {
+        DB.roster.push({ id: 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, plates: c.plates.slice() });
+        addedC++;
+        addedP += c.plates.length;
+        return;
+      }
+      updated++;
+      c.plates.forEach(function (p) {
+        if (hit.plates.indexOf(p) < 0) { hit.plates.push(p); addedP++; }
+      });
+    });
+    saveDB();
+    return { addedC: addedC, addedP: addedP, updated: updated };
+  }
+
+  function rosterNames() {
+    return DB.roster.map(function (c) { return c.name; }).filter(Boolean);
+  }
+
+  function renderRoster() {
+    var box = $('#rosterList');
+    if (!box) return;
+    box.innerHTML = '';
+    var pill = $('#rosterPill');
+    if (pill) pill.textContent = arDigits(DB.roster.length);
+    if (!DB.roster.length) {
+      box.innerHTML = '<div class="empty">مفيش قلابات محفوظة لسه.<br>الصق القائمة فوق واضغط «اقرأ القائمة وضيفها».</div>';
+      return;
+    }
+    DB.roster.forEach(function (c, ci) {
+      var el = document.createElement('div');
+      el.className = 'rcard';
+      el.innerHTML =
+        '<div class="rhead"><input class="rname" placeholder="اسم المقاول" value="">' +
+        '<span class="rcount">' + arDigits(c.plates.length) + ' قلابة</span>' +
+        '<button type="button" class="del">حذف</button></div>' +
+        '<div class="plates"></div>' +
+        '<div class="plateadd"><input class="rplate" inputmode="numeric" placeholder="رقم لوحة"><button type="button" class="btn small radd">إضافة</button></div>';
+      var name = el.querySelector('.rname');
+      name.value = c.name || '';
+      name.addEventListener('input', function () { c.name = name.value.trim(); saveDB(); });
+      var platesBox = el.querySelector('.plates');
+      function draw() {
+        platesBox.innerHTML = '';
+        c.plates.forEach(function (p, pi) {
+          var chip = document.createElement('span');
+          chip.className = 'chipx';
+          var tx = document.createElement('span');
+          tx.textContent = p;
+          var x = document.createElement('button');
+          x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'مسح');
+          x.addEventListener('click', function () {
+            c.plates.splice(pi, 1);
+            saveDB(); draw(); el.querySelector('.rcount').textContent = arDigits(c.plates.length) + ' قلابة';
+          });
+          chip.appendChild(tx); chip.appendChild(x);
+          platesBox.appendChild(chip);
+        });
+        if (!c.plates.length) platesBox.innerHTML = '<span class="hint" style="font-size:12px">مفيش لوحات</span>';
+      }
+      draw();
+      var pin = el.querySelector('.rplate');
+      function add() {
+        var v = normDigits(pin.value).trim();
+        if (!v) { pin.focus(); return; }
+        if (c.plates.indexOf(v) < 0) c.plates.push(v);
+        pin.value = '';
+        saveDB(); draw();
+        el.querySelector('.rcount').textContent = arDigits(c.plates.length) + ' قلابة';
+        pin.focus();
+      }
+      el.querySelector('.radd').addEventListener('click', add);
+      pin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+      el.querySelector('.del').addEventListener('click', function () {
+        if (!confirm('تحذف «' + (c.name || 'بدون اسم') + '» وكل قلاباته؟')) return;
+        DB.roster.splice(ci, 1);
+        saveDB(); renderRoster();
+      });
+      box.appendChild(el);
+    });
   }
 
   /* ---------- الحالة ---------- */
@@ -745,6 +922,8 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       '<div class="field"><label>العنابر / الموقع</label><input class="h_place" autocomplete="off" placeholder="مثال: عنبر ٣"></div>' +
       '<div class="field"><label>العدد</label><input class="h_count" inputmode="numeric" autocomplete="off" placeholder="0"></div>' +
       '</div>' +
+      '<div class="pickwrap"><div class="pickhead">اختار المقاول:</div><div class="memrow rrow"></div>' +
+      '<div class="pickhead">لوحات المقاول — دوس على اللي شغال:</div><div class="platepick"></div></div>' +
       '<div class="field platesf"><label>أرقام اللوحات</label>' +
       '<div class="plates"></div>' +
       '<div class="plateadd"><input class="h_plate" inputmode="numeric" autocomplete="off" placeholder="رقم اللوحة">' +
@@ -787,7 +966,12 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       plateIn.focus();
     }
 
-    party.addEventListener('input', function () { h.party = party.value; touch(); });
+    party.addEventListener('input', function () {
+      h.party = party.value;
+      touch();
+      drawRoster();
+      drawPicker();
+    });
     attachMem(party, 'party', { limit: 4 });
     attachMem(plateIn, 'plate', {
       limit: 6,
@@ -795,6 +979,72 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     });
     place.addEventListener('input', function () { h.place = place.value; touch(); });
     count.addEventListener('input', function () { h.count = count.value; touch(); totals(); });
+    var rrow = w.querySelector('.rrow');
+    var pickwrap = w.querySelector('.pickwrap');
+    var picker = w.querySelector('.platepick');
+
+    function sortPlates() {
+      h.plates.sort(function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); });
+    }
+    function drawRoster() {
+      if (!DB.roster.length) { pickwrap.hidden = true; return; }
+      pickwrap.hidden = false;
+      rrow.innerHTML = '';
+      var cur = (party.value || '').trim();
+      DB.roster.forEach(function (c) {
+        if (!c.name) return;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rchip' + (cur === c.name ? ' on' : '');
+        b.textContent = c.name + ' · ' + arDigits(c.plates.length);
+        b.addEventListener('click', function () {
+          if ((party.value || '').trim() !== c.name && h.plates.length) {
+            haRows.push({ party: c.name, place: '', count: '', plates: [] });
+            renderHa();
+            touch();
+            var blocks = $('#haList').querySelectorAll('.eq');
+            var last = blocks[blocks.length - 1];
+            if (last) last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+          party.value = c.name;
+          h.party = c.name;
+          touch();
+          drawRoster();
+          drawPicker();
+        });
+        rrow.appendChild(b);
+      });
+    }
+    function drawPicker() {
+      picker.innerHTML = '';
+      var cur = (party.value || '').trim();
+      var c = DB.roster.filter(function (x) { return x.name && x.name === cur; })[0];
+      if (!c) return;
+      if (!c.plates.length) {
+        picker.innerHTML = '<span class="hint" style="font-size:12px">المقاول ده مفيش له لوحات محفوظة — ضيفها من تاب «القلابات».</span>';
+        return;
+      }
+      c.plates.forEach(function (p) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'platechip' + (h.plates.indexOf(p) >= 0 ? ' on' : '');
+        b.textContent = p;
+        b.addEventListener('click', function () {
+          var at = h.plates.indexOf(p);
+          if (at >= 0) h.plates.splice(at, 1); else h.plates.push(p);
+          sortPlates();
+          count.value = h.plates.length ? String(h.plates.length) : '';
+          h.count = count.value;
+          drawPlates();
+          drawPicker();
+          touch();
+          totals();
+        });
+        picker.appendChild(b);
+      });
+    }
+
     w.querySelector('.h_addplate').addEventListener('click', addPlate);
     plateIn.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); addPlate(); }
@@ -806,6 +1056,8 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     });
 
     drawPlates();
+    drawRoster();
+    drawPicker();
     return w;
   }
 
@@ -1175,6 +1427,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       app: 'sesco-ship-statement', version: 1,
       exportedAt: new Date().toISOString(),
       counter: DB.counter, settings: DB.settings,
+      roster: DB.roster,
       statements: DB.statements
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1212,6 +1465,17 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
           if (st.serial) mx = Math.max(mx, st.serial);
         });
         DB.counter = mx;
+        if (Array.isArray(o && o.roster)) {
+          o.roster.forEach(function (c) {
+            if (!c || !c.name) return;
+            var hit = DB.roster.filter(function (x) { return x.name === c.name; })[0];
+            if (hit) {
+              (c.plates || []).forEach(function (p) { if (hit.plates.indexOf(p) < 0) hit.plates.push(p); });
+            } else {
+              DB.roster.push({ id: c.id || ('c_' + Math.random().toString(36).slice(2, 8)), name: c.name, plates: (c.plates || []).slice() });
+            }
+          });
+        }
         saveDB(); refresh();
         toast('اتضاف ' + arDigits(added) + ' واتحدّث ' + arDigits(updated));
       } catch (e) {
@@ -1224,7 +1488,7 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
   function wipeAll() {
     if (!DB.statements.length) { toast('مفيش بيانات'); return; }
     if (!confirm('هتمسح كل البيانات المحفوظة على الجهاز. متأكد؟')) return;
-    DB = { statements: [], counter: 0, settings: { signer: '' }, memory: {} };
+    DB = { statements: [], counter: 0, settings: { signer: '' }, memory: {}, roster: [] };
     saveDB(); clearDraft();
     current = null; fillForm(blankStatement()); refresh();
     toast('اتمسحت البيانات');
@@ -1266,10 +1530,12 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
     document.body.dataset.view = view;
     $('#view-form').hidden = view !== 'form';
     $('#view-list').hidden = view !== 'list';
+    $('#view-roster').hidden = view !== 'roster';
     $('#view-backup').hidden = view !== 'backup';
     $$('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.go === view); });
     $('#bottomBar').hidden = view !== 'form';
     if (view === 'list') renderList();
+    if (view === 'roster') renderRoster();
     if (view === 'backup') renderStoreInfo();
   }
 
@@ -1365,6 +1631,28 @@ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom)); max-width:760px
       window.scrollTo(0, 0);
     });
     $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+    $('#btnParse').addEventListener('click', function () {
+      var txt = $('#rosterPaste').value || '';
+      var list = parseRoster(txt);
+      if (!list.length) { toast('مفيش أسماء أو لوحات في الكلام اللي لصقته'); return; }
+      var r = mergeRoster(list);
+      $('#parseInfo').textContent = 'اتقرأ: ' + arDigits(list.length) + ' مقاول · اتضاف ' + arDigits(r.addedC) +
+        ' مقاول جديد و' + arDigits(r.addedP) + ' لوحة' + (r.updated ? ' · اتحدّث ' + arDigits(r.updated) : '');
+      $('#rosterPaste').value = '';
+      renderRoster();
+      if (haRows.length) renderHa();
+      toast('اتحفظت القائمة');
+    });
+
+    $('#rosterAdd').addEventListener('click', function () {
+      DB.roster.push({ id: 'c_' + Date.now().toString(36), name: '', plates: [] });
+      saveDB();
+      renderRoster();
+      if (haRows.length) renderHa();
+      var cards = document.querySelectorAll('#rosterList .rname');
+      if (cards.length) cards[cards.length - 1].focus();
+    });
 
     $('#btnExport').addEventListener('click', exportBackup);
     $('#fileImport').addEventListener('change', function (e) {
