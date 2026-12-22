@@ -1,5 +1,5 @@
 /* تخزين التطبيق على الجهاز — يشتغل أوفلاين، وبيجيب أي نسخة جديدة أول ما النت يبقى موجود */
-const CACHE = 'sesco-ship-stmt-v4';
+const CACHE = 'sesco-ship-stmt-v5';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -11,13 +11,18 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-      .then(() => self.clients.matchAll({ type: 'window' }))
-      .then(cs => cs.forEach(c => c.postMessage({ type: 'sw-activated', cache: CACHE })))
-  );
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    const isUpdate = keys.some(k => k.indexOf('sesco-ship-stmt-') === 0 && k !== CACHE);
+    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+    const cs = await self.clients.matchAll({ type: 'window' });
+    cs.forEach(c => { try { c.postMessage({ type: 'sw-activated', cache: CACHE }); } catch (err) { } });
+    /* لو كانت دي نسخة جديدة فوق نسخة قديمة: الصفحة المفتوحة ماسكة كود قديم، نعيد تحميلها مرة واحدة */
+    if (isUpdate) {
+      cs.forEach(c => { try { c.navigate(c.url); } catch (err) { } });
+    }
+  })());
 });
 
 self.addEventListener('message', e => {
