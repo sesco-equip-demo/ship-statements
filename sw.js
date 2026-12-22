@@ -1,5 +1,5 @@
 /* تخزين التطبيق على الجهاز — يشتغل أوفلاين، وبيجيب أي نسخة جديدة أول ما النت يبقى موجود */
-const CACHE = 'sesco-ship-stmt-v6';
+const CACHE = 'sesco-ship-stmt-v7';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
